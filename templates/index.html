@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог минералов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .search-box {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 80%;
+            max-width: 500px;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .filters {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            padding: 10px 25px;
+            margin: 0 5px;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: white;
+            color: #764ba2;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .card h3 {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .mineral {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .rock {
+            background: #FF9800;
+            color: white;
+        }
+
+        .card-details {
+            margin-top: 10px;
+        }
+
+        .card-details p {
+            margin: 8px 0;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .card-details strong {
+            color: #333;
+        }
+
+        .no-results {
+            text-align: center;
+            color: white;
+            font-size: 1.5em;
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .search-box input {
+                width: 95%;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏔️ Каталог минералов и пород</h1>
+
+        <form method="GET" action="/search" class="search-box">
+            <input type="text" name="q" placeholder="🔍 Поиск по названию..." value="{{ request.args.get('q', '') }}">
+        </form>
+
+        <div class="filters">
+            <a href="/filter/all" class="filter-btn {% if request.path == '/filter/all' or request.path == '/' %}active{% endif %}">Все</a>
+            <a href="/filter/Минерал" class="filter-btn {% if request.path == '/filter/Минерал' %}active{% endif %}">Минералы</a>
+            <a href="/filter/Порода" class="filter-btn {% if request.path == '/filter/Порода' %}active{% endif %}">Породы</a>
+        </div>
+
+        <div class="cards">
+            {% if minerals %}
+                {% for m in minerals %}
+                <div class="card">
+                    <h3>{{ m.name }}</h3>
+                    <span class="badge {% if m.type == 'Минерал' %}mineral{% else %}rock{% endif %}">
+                        {{ m.type }}
+                    </span>
+                    <div class="card-details">
+                        <p><strong>Твердость:</strong> {{ m.hardness }}</p>
+                        <p><strong>Цвет:</strong> {{ m.color }}</p>
+                        <p><strong>Описание:</strong> {{ m.desc }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-results">❌ Ничего не найдено</div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
